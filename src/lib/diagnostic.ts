@@ -33,7 +33,7 @@ export function scoreRun(answers: Record<string, number>): AreaResult[] {
 export function summaryText(results: AreaResult[], finishedAt: number): string {
   const total = results.reduce((s, r) => s + r.total, 0)
   const correct = results.reduce((s, r) => s + r.correct, 0)
-  const lines = [`Econ Prep diagnostic, ${new Date(finishedAt).toISOString().slice(0, 10)}: ${correct}/${total} correct`]
+  const lines = [`Shadow Price diagnostic, ${new Date(finishedAt).toISOString().slice(0, 10)}: ${correct}/${total} correct`]
   for (const r of results) {
     const extra = r.missedTopics.length ? `; missed: ${r.missedTopics.join(', ')}` : ''
     const idk = r.idk ? `, ${r.idk} "don't know"` : ''

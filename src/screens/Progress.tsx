@@ -36,7 +36,7 @@ export function ProgressScreen() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `econ-prep-progress-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `shadow-price-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
     setMessage({ ok: true, text: `Exported ${data.attempts.length} attempts and ${data.cards.length} review cards.` })

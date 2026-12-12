@@ -1,4 +1,4 @@
-# Econ Grad Prep
+# Shadow Price
 
 An offline-first PWA for preparing for an economics MS/PhD: real analysis, optimization, and linear algebra, taught through guided derivations and proof scaffolds, with physics (Lagrangians, constrained mechanics) as the bridge.
 
@@ -13,11 +13,11 @@ npm test         # content integrity, KaTeX parsing, math and scheduling tests
 npm run build    # production build into dist/
 ```
 
-Pushing to `main` runs the tests and deploys to GitHub Pages (`.github/workflows/deploy.yml`). In the repo settings, set **Pages → Source** to **GitHub Actions**.
+Hosting: Cloudflare Workers static assets (`wrangler.jsonc`) via Workers Builds, served at https://shadowprice.app. The GitHub Actions workflow runs the tests on every push.
 
 ## Install on Android
 
-Open the Pages URL in Chrome, then menu → **Add to Home screen** (or **Install app**). After the first load everything, including math fonts, works offline.
+Open https://shadowprice.app in Chrome, then menu → **Add to Home screen** (or **Install app**). After the first load everything, including math fonts, works offline.
 
 ## Layout
 

@@ -11,7 +11,7 @@ export function LearnHome() {
   const latest = useLatestGrades()
   const diag = useLiveQuery(() => db.diagnostics.count(), [], 0)
   return (
-    <Page title="Econ Prep" subtitle="Graduate economics math">
+    <Page title="Shadow Price" subtitle="Math for econ grad school">
       <p className="text-[15px] text-zinc-400">
         Rigorous prep for an economics MS and PhD. Work each problem on paper, reveal hints one at a time, and grade yourself. Missed steps come back in Review.
       </p>

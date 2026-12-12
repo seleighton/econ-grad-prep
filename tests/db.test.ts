@@ -35,7 +35,7 @@ describe('review scheduling', () => {
   })
 
   it('rejects files that are not progress exports', () => {
-    expect(() => parseProgressExport({ hello: 1 })).toThrow(/not an Econ Prep/)
+    expect(() => parseProgressExport({ hello: 1 })).toThrow(/not a Shadow Price/)
     expect(() => parseProgressExport({ format: EXPORT_FORMAT, version: 99, cards: [], attempts: [], visits: [] })).toThrow(/newer version/)
     expect(() => parseProgressExport({ format: EXPORT_FORMAT, version: 1, cards: [{}], attempts: [], visits: [] })).toThrow(/malformed/)
   })

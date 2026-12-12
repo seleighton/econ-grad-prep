@@ -16,8 +16,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Econ Prep: Graduate Economics Math',
-        short_name: 'Econ Prep',
+        id: '/',
+        name: 'Shadow Price: Math for Econ Grad School',
+        short_name: 'Shadow Price',
         description:
           'Rigorous offline prep for an economics MS/PhD: real analysis, optimization, and guided derivations.',
         theme_color: '#000000',

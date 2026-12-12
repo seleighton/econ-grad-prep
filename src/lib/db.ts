@@ -148,7 +148,7 @@ export async function exportProgress(database: EconPrepDB): Promise<ProgressExpo
 /** Validate an untrusted parsed JSON value. Throws with a readable message. */
 export function parseProgressExport(value: unknown): ProgressExport {
   const v = value as Partial<ProgressExport> | null
-  if (!v || typeof v !== 'object' || v.format !== EXPORT_FORMAT) throw new Error('This file is not an Econ Prep progress export.')
+  if (!v || typeof v !== 'object' || v.format !== EXPORT_FORMAT) throw new Error('This file is not a Shadow Price progress export.')
   if (typeof v.version !== 'number' || v.version > EXPORT_VERSION) throw new Error('This export comes from a newer version of the app. Update the app first.')
   if (!Array.isArray(v.cards) || !Array.isArray(v.attempts) || !Array.isArray(v.visits)) throw new Error('The export file is missing data.')
   for (const c of v.cards) {
