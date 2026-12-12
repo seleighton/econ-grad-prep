@@ -3,6 +3,7 @@ import type { Block, VerifyRef } from '../content/schema'
 import { MathText } from './MathText'
 import { ProblemPlayer } from './ProblemPlayer'
 import { LagrangeGraph } from './LagrangeGraph'
+import { QuickCheck } from './QuickCheck'
 
 export function VerifyBadge({ verify }: { verify: VerifyRef }) {
   return (
@@ -63,6 +64,20 @@ export function BlockView({ block }: { block: Block }) {
       )
     case 'problem':
       return <ProblemPlayer problem={block.problem} />
+    case 'quickcheck':
+      return <QuickCheck title={block.title} questions={block.questions} />
+    case 'example':
+      return (
+        <div className="rounded-xl border border-zinc-700 bg-zinc-950 p-4">
+          <div className="mb-2 text-sm font-semibold text-violet-300">Worked example: {block.title}</div>
+          <MathText src={block.problem} className="text-[15px] text-zinc-100" />
+          <div className="mt-3">
+            <Drawer title="Show the solution" label="Solution">
+              <MathText src={block.solution} />
+            </Drawer>
+          </div>
+        </div>
+      )
     case 'graph':
       return (
         <div className="space-y-3">

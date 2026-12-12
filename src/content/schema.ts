@@ -77,6 +77,15 @@ export type Problem = Derivation | Proof
 
 export type GraphId = 'lagrange-utility'
 
+/** A multiple-choice self-check with an explanation. Not scheduled for review. */
+export interface QuickQuestion {
+  prompt: RichText
+  options: RichText[]
+  /** Index into options. */
+  answer: number
+  explanation: RichText
+}
+
 export type Block =
   | { kind: 'text'; body: RichText }
   /** A physics-to-economics bridge callout. */
@@ -87,6 +96,10 @@ export type Block =
   | { kind: 'definition'; title: string; body: RichText; verify?: VerifyRef }
   | { kind: 'problem'; problem: Problem }
   | { kind: 'graph'; graph: GraphId; caption?: RichText }
+  /** A few quick multiple-choice checks, each with instant feedback. */
+  | { kind: 'quickcheck'; title?: string; questions: QuickQuestion[] }
+  /** A fully worked example: a problem and its solution, revealed on tap. */
+  | { kind: 'example'; title: string; problem: RichText; solution: RichText }
 
 export interface Section {
   id: string

@@ -1,8 +1,9 @@
 import type { Module, Problem, Section } from './schema'
+import { module0 } from './module0'
 import { module1 } from './module1'
 
 /** Register new modules here. Everything else is derived from this list. */
-export const modules: Module[] = [module1]
+export const modules: Module[] = [module0, module1]
 
 export interface ProblemRef {
   module: Module

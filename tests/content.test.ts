@@ -15,6 +15,10 @@ function richFields(block: Block): string[] {
       return [block.body]
     case 'graph':
       return block.caption ? [block.caption] : []
+    case 'quickcheck':
+      return block.questions.flatMap((q) => [q.prompt, q.explanation, ...q.options])
+    case 'example':
+      return [block.problem, block.solution]
     case 'problem':
       return problemFields(block.problem)
   }
@@ -83,9 +87,21 @@ describe('curriculum content', () => {
     }
   })
 
+  it('module 0 covers the foundations, each section with a quick check and a guided problem', () => {
+    const m0 = modules.find((m) => m.number === 0)!
+    expect(m0.sections.map((s) => s.id)).toEqual(['algebra', 'functions', 'derivatives', 'optimization-1d', 'integrals', 'limits-series', 'partials', 'matrices', 'notation'])
+    for (const s of m0.sections) {
+      expect(s.blocks.some((b) => b.kind === 'problem'), `${s.id} has a problem`).toBe(true)
+      if (s.id !== 'notation') expect(s.blocks.some((b) => b.kind === 'quickcheck'), `${s.id} has a quick check`).toBe(true)
+    }
+    for (const b of m0.sections.flatMap((s) => s.blocks)) {
+      if (b.kind === 'quickcheck') for (const q of b.questions) expect(q.answer).toBeLessThan(q.options.length)
+    }
+  })
+
   it('module 1 covers the agreed outline and includes the Lagrange graph', () => {
-    const m1 = modules[0]
-    expect(m1.sections.map((s) => s.id)).toEqual(['notation', 'sets-logic', 'sequences', 'topology', 'continuity', 'convexity', 'unconstrained', 'lagrange'])
+    const m1 = modules.find((m) => m.number === 1)!
+    expect(m1.sections.map((s) => s.id)).toEqual(['sets-logic', 'sequences', 'topology', 'continuity', 'convexity', 'unconstrained', 'lagrange'])
     expect(m1.sections.some((s) => s.blocks.some((b) => b.kind === 'graph' && b.graph === 'lagrange-utility'))).toBe(true)
     for (const s of m1.sections) {
       expect(s.blocks.some((b) => b.kind === 'refresher'), `${s.id} has a refresher`).toBe(true)
