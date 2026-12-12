@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@import 'katex/dist/katex.min.css';
+
+:root {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background: #000;
+  color: #e4e4e7;
+  overscroll-behavior-y: none;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, 'Roboto', 'Segoe UI', sans-serif;
+}
+
+/* KaTeX: inherit text color; let wide display equations scroll instead of overflowing the phone. */
+.katex {
+  font-size: 1.08em;
+}
+.math-display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+.math-display .katex-display {
+  margin: 0.4rem 0;
+}
+
+/* Thumb-friendly sliders: 48px touch target, 30px thumb, filled track. */
+.thumb-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.thumb-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--fill) var(--pct), #27272a var(--pct));
+}
+.thumb-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--fill) var(--pct), #27272a var(--pct));
+}
+.thumb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -11px;
+  border-radius: 999px;
+  background: #000;
+  border: 4px solid var(--fill);
+  box-shadow: 0 0 0 6px rgb(0 0 0 / 0.6);
+}
+.thumb-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #000;
+  border: 4px solid var(--fill);
+}
+.thumb-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.thumb-amber {
+  --fill: #f5b84b;
+}
+.thumb-teal {
+  --fill: #5eead4;
+}
