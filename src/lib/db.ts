@@ -47,11 +47,29 @@ export interface DiagnosticRun {
   answers: Record<string, number>
 }
 
+/** One pen stroke. Coordinates are divided by the pad width, so ink scales with the screen. */
+export interface ScratchStroke {
+  color: string
+  /** Line width as a fraction of pad width. */
+  width: number
+  eraser: boolean
+  /** Flat list of x, y pairs. */
+  points: number[]
+}
+
+/** Handwritten scratch work for one page of the app. */
+export interface ScratchPage {
+  key: string
+  strokes: ScratchStroke[]
+  updatedAt: number
+}
+
 export class EconPrepDB extends Dexie {
   cards!: EntityTable<ReviewCard, 'key'>
   attempts!: EntityTable<Attempt, 'id'>
   visits!: EntityTable<Visit, 'sectionKey'>
   diagnostics!: EntityTable<DiagnosticRun, 'id'>
+  scratch!: EntityTable<ScratchPage, 'key'>
 
   constructor(name = 'econ-prep') {
     super(name)
@@ -61,6 +79,7 @@ export class EconPrepDB extends Dexie {
       visits: 'sectionKey, lastVisited',
     })
     this.version(2).stores({ diagnostics: '++id, finishedAt' })
+    this.version(3).stores({ scratch: 'key, updatedAt' })
   }
 }
 
@@ -133,16 +152,18 @@ export interface ProgressExport {
   attempts: Attempt[]
   visits: Visit[]
   diagnostics?: DiagnosticRun[]
+  scratch?: ScratchPage[]
 }
 
 export async function exportProgress(database: EconPrepDB): Promise<ProgressExport> {
-  const [cards, attempts, visits, diagnostics] = await Promise.all([
+  const [cards, attempts, visits, diagnostics, scratch] = await Promise.all([
     database.cards.toArray(),
     database.attempts.toArray(),
     database.visits.toArray(),
     database.diagnostics.toArray(),
+    database.scratch.toArray(),
   ])
-  return { format: EXPORT_FORMAT, version: EXPORT_VERSION, exportedAt: new Date().toISOString(), cards, attempts, visits, diagnostics }
+  return { format: EXPORT_FORMAT, version: EXPORT_VERSION, exportedAt: new Date().toISOString(), cards, attempts, visits, diagnostics, scratch }
 }
 
 /** Validate an untrusted parsed JSON value. Throws with a readable message. */
@@ -158,23 +179,25 @@ export function parseProgressExport(value: unknown): ProgressExport {
     if (typeof a?.key !== 'string' || !['got', 'hint', 'missed'].includes(a.grade) || typeof a.at !== 'number') throw new Error('The export contains a malformed attempt.')
   }
   if (v.diagnostics !== undefined && !Array.isArray(v.diagnostics)) throw new Error('The export contains malformed diagnostic results.')
+  if (v.scratch !== undefined && !Array.isArray(v.scratch)) throw new Error('The export contains malformed scratchpad pages.')
   return v as ProgressExport
 }
 
 /** Replace all progress with the contents of an export. */
 export async function importProgress(database: EconPrepDB, data: ProgressExport) {
-  await database.transaction('rw', [database.cards, database.attempts, database.visits, database.diagnostics], async () => {
-    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear(), database.diagnostics.clear()])
+  await database.transaction('rw', [database.cards, database.attempts, database.visits, database.diagnostics, database.scratch], async () => {
+    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear(), database.diagnostics.clear(), database.scratch.clear()])
     await database.cards.bulkPut(data.cards)
     await database.attempts.bulkPut(data.attempts)
     await database.visits.bulkPut(data.visits)
     await database.diagnostics.bulkPut(data.diagnostics ?? [])
+    await database.scratch.bulkPut(data.scratch ?? [])
   })
 }
 
 export async function resetProgress(database: EconPrepDB) {
-  await database.transaction('rw', [database.cards, database.attempts, database.visits, database.diagnostics], async () => {
-    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear(), database.diagnostics.clear()])
+  await database.transaction('rw', [database.cards, database.attempts, database.visits, database.diagnostics, database.scratch], async () => {
+    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear(), database.diagnostics.clear(), database.scratch.clear()])
   })
 }
 

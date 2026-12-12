@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router'
 import { BottomNav } from './components/Layout'
+import { Scratchpad, ScratchpadButton } from './components/Scratchpad'
 import { DiagnosticScreen } from './screens/Diagnostic'
 import { LabScreen } from './screens/Lab'
 import { LearnHome, ModuleScreen, NotFound, SectionScreen } from './screens/Learn'
@@ -14,6 +15,12 @@ function ScrollToTop() {
     window.scrollTo(0, 0)
   }, [pathname])
   return null
+}
+
+function ScratchpadHost() {
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+  return open ? <Scratchpad storageKey={pathname} onClose={() => setOpen(false)} /> : <ScratchpadButton onClick={() => setOpen(true)} />
 }
 
 // Hash routing: works on GitHub Pages (no server rewrites) and offline from the precache.
@@ -33,6 +40,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       <BottomNav />
+      <ScratchpadHost />
     </HashRouter>
   )
 }
