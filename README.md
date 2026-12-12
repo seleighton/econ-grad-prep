@@ -13,7 +13,7 @@ npm test         # content integrity, KaTeX parsing, math and scheduling tests
 npm run build    # production build into dist/
 ```
 
-Hosting: Cloudflare Workers static assets (`wrangler.jsonc`) via Workers Builds, served at https://shadowprice.app. The GitHub Actions workflow runs the tests on every push.
+Hosting: Cloudflare Workers static assets (`wrangler.jsonc`) via Workers Builds, served at https://shadowprice.app. The GitHub Actions workflow (`.github/workflows/test.yml`) type-checks, tests and builds every push.
 
 ## Install on Android
 
