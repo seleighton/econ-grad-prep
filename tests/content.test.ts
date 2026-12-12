@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { modules, problemIndex } from '../src/content'
 import type { Block, Problem } from '../src/content/schema'
 import { texStrings } from '../src/lib/richtext'
+import { glossary } from '../src/content/glossary'
 
 function richFields(block: Block): string[] {
   switch (block.kind) {
@@ -68,9 +69,23 @@ describe('curriculum content', () => {
     expect(count).toBeGreaterThan(200)
   })
 
+  it('renders every glossary symbol and description', () => {
+    for (const g of glossary) {
+      for (const e of g.entries) {
+        expect(() => katex.renderToString(e.tex, { throwOnError: true, strict: 'ignore' }), e.name).not.toThrow()
+        for (const field of [e.meaning, e.example ?? '']) {
+          expect((field.match(/\$/g) ?? []).length % 2, e.name).toBe(0)
+          for (const { tex, display } of texStrings(field)) {
+            expect(() => katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: 'ignore' }), `${e.name}: ${tex}`).not.toThrow()
+          }
+        }
+      }
+    }
+  })
+
   it('module 1 covers the agreed outline and includes the Lagrange graph', () => {
     const m1 = modules[0]
-    expect(m1.sections.map((s) => s.id)).toEqual(['sets-logic', 'sequences', 'topology', 'continuity', 'convexity', 'unconstrained', 'lagrange'])
+    expect(m1.sections.map((s) => s.id)).toEqual(['notation', 'sets-logic', 'sequences', 'topology', 'continuity', 'convexity', 'unconstrained', 'lagrange'])
     expect(m1.sections.some((s) => s.blocks.some((b) => b.kind === 'graph' && b.graph === 'lagrange-utility'))).toBe(true)
     for (const s of m1.sections) {
       expect(s.blocks.some((b) => b.kind === 'refresher'), `${s.id} has a refresher`).toBe(true)

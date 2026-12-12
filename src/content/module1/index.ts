@@ -1,4 +1,5 @@
 import type { Module } from '../schema'
+import { notation } from './s0-notation'
 import { setsLogic } from './s1-sets-logic'
 import { sequences } from './s2-sequences'
 import { topology } from './s3-topology'
@@ -13,5 +14,5 @@ export const module1: Module = {
   title: 'Real Analysis & Optimization Refresher',
   description:
     'Proof technique, the topology of ℝⁿ, convexity, and optimization from first-order conditions to Lagrange multipliers, with the physics you already know as the bridge.',
-  sections: [setsLogic, sequences, topology, continuity, convexity, unconstrained, lagrange],
+  sections: [notation, setsLogic, sequences, topology, continuity, convexity, unconstrained, lagrange],
 }

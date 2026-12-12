@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useDueCount } from '../lib/progress'
 
 export function Page({ title, subtitle, back, children }: { title: string; subtitle?: string; back?: string; children: ReactNode }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   return (
     <div className="mx-auto max-w-xl">
       <header className="sticky top-0 z-10 border-b border-zinc-900 bg-black/90 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
@@ -15,10 +16,15 @@ export function Page({ title, subtitle, back, children }: { title: string; subti
               </svg>
             </button>
           )}
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             {subtitle && <div className="truncate text-xs font-medium uppercase tracking-wide text-zinc-500">{subtitle}</div>}
             <h1 className="text-lg font-semibold leading-tight text-zinc-50">{title}</h1>
           </div>
+          {pathname !== '/symbols' && (
+            <Link to="/symbols" className="-mr-1 flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-zinc-800 px-3 text-xs font-medium text-zinc-300 active:bg-zinc-900">
+              <span className="font-serif text-base leading-none text-amber-300">∀</span> Symbols
+            </Link>
+          )}
         </div>
       </header>
       <main className="space-y-5 px-4 pb-32 pt-4">{children}</main>

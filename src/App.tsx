@@ -1,14 +1,23 @@
-import { HashRouter, Route, Routes } from 'react-router'
+import { useEffect } from 'react'
+import { HashRouter, Route, Routes, useLocation } from 'react-router'
 import { BottomNav } from './components/Layout'
 import { LabScreen } from './screens/Lab'
 import { LearnHome, ModuleScreen, NotFound, SectionScreen } from './screens/Learn'
 import { ProgressScreen } from './screens/Progress'
 import { ReviewScreen } from './screens/Review'
+import { SymbolsScreen } from './screens/Symbols'
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => window.scrollTo(0, 0), [pathname])
+  return null
+}
 
 // Hash routing: works on GitHub Pages (no server rewrites) and offline from the precache.
 export default function App() {
   return (
     <HashRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<LearnHome />} />
         <Route path="/m/:moduleId" element={<ModuleScreen />} />
@@ -16,6 +25,7 @@ export default function App() {
         <Route path="/review" element={<ReviewScreen />} />
         <Route path="/lab" element={<LabScreen />} />
         <Route path="/progress" element={<ProgressScreen />} />
+        <Route path="/symbols" element={<SymbolsScreen />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <BottomNav />
