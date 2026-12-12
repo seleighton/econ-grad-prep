@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router'
 import { BottomNav } from './components/Layout'
+import { DiagnosticScreen } from './screens/Diagnostic'
 import { LabScreen } from './screens/Lab'
 import { LearnHome, ModuleScreen, NotFound, SectionScreen } from './screens/Learn'
 import { ProgressScreen } from './screens/Progress'
@@ -9,7 +10,9 @@ import { SymbolsScreen } from './screens/Symbols'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   return null
 }
 
@@ -25,6 +28,7 @@ export default function App() {
         <Route path="/review" element={<ReviewScreen />} />
         <Route path="/lab" element={<LabScreen />} />
         <Route path="/progress" element={<ProgressScreen />} />
+        <Route path="/diagnostic" element={<DiagnosticScreen />} />
         <Route path="/symbols" element={<SymbolsScreen />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

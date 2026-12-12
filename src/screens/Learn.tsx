@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { BlockView } from '../components/Blocks'
@@ -8,11 +9,19 @@ import { fractionDone, moduleStepKeys, sectionStepKeys, useLatestGrades } from '
 
 export function LearnHome() {
   const latest = useLatestGrades()
+  const diag = useLiveQuery(() => db.diagnostics.count(), [], 0)
   return (
     <Page title="Econ Prep" subtitle="Graduate economics math">
       <p className="text-[15px] text-zinc-400">
         Rigorous prep for an economics MS and PhD. Work each problem on paper, reveal hints one at a time, and grade yourself. Missed steps come back in Review.
       </p>
+      <Link to="/diagnostic" className={`block rounded-2xl border p-4 active:bg-zinc-900 ${diag ? 'border-zinc-800 bg-zinc-950' : 'border-amber-400/50 bg-amber-400/5'}`}>
+        <div className="text-xs font-semibold uppercase tracking-wide text-amber-300">{diag ? 'Diagnostic results' : 'Start here'}</div>
+        <div className="mt-1 font-semibold text-zinc-50">Foundations diagnostic</div>
+        <p className="mt-1 text-sm text-zinc-400">
+          {diag ? 'See where your foundations stand, copy the results, or retake it.' : 'About 15 minutes. Finds which foundations (algebra, calculus, linear algebra, notation) need refreshing before Module 1.'}
+        </p>
+      </Link>
       {modules.map((m) => (
         <Link key={m.id} to={`/m/${m.id}`} className="block rounded-2xl border border-zinc-800 bg-zinc-950 p-4 active:bg-zinc-900">
           <div className="text-xs font-semibold uppercase tracking-wide text-amber-300">Module {m.number}</div>

@@ -40,10 +40,18 @@ export interface Visit {
   lastVisited: number
 }
 
+/** One completed foundations diagnostic. answers maps question id to option index, or -1 for "I don't know". */
+export interface DiagnosticRun {
+  id?: number
+  finishedAt: number
+  answers: Record<string, number>
+}
+
 export class EconPrepDB extends Dexie {
   cards!: EntityTable<ReviewCard, 'key'>
   attempts!: EntityTable<Attempt, 'id'>
   visits!: EntityTable<Visit, 'sectionKey'>
+  diagnostics!: EntityTable<DiagnosticRun, 'id'>
 
   constructor(name = 'econ-prep') {
     super(name)
@@ -52,6 +60,7 @@ export class EconPrepDB extends Dexie {
       attempts: '++id, key, problemId, at',
       visits: 'sectionKey, lastVisited',
     })
+    this.version(2).stores({ diagnostics: '++id, finishedAt' })
   }
 }
 
@@ -123,11 +132,17 @@ export interface ProgressExport {
   cards: ReviewCard[]
   attempts: Attempt[]
   visits: Visit[]
+  diagnostics?: DiagnosticRun[]
 }
 
 export async function exportProgress(database: EconPrepDB): Promise<ProgressExport> {
-  const [cards, attempts, visits] = await Promise.all([database.cards.toArray(), database.attempts.toArray(), database.visits.toArray()])
-  return { format: EXPORT_FORMAT, version: EXPORT_VERSION, exportedAt: new Date().toISOString(), cards, attempts, visits }
+  const [cards, attempts, visits, diagnostics] = await Promise.all([
+    database.cards.toArray(),
+    database.attempts.toArray(),
+    database.visits.toArray(),
+    database.diagnostics.toArray(),
+  ])
+  return { format: EXPORT_FORMAT, version: EXPORT_VERSION, exportedAt: new Date().toISOString(), cards, attempts, visits, diagnostics }
 }
 
 /** Validate an untrusted parsed JSON value. Throws with a readable message. */
@@ -142,22 +157,24 @@ export function parseProgressExport(value: unknown): ProgressExport {
   for (const a of v.attempts) {
     if (typeof a?.key !== 'string' || !['got', 'hint', 'missed'].includes(a.grade) || typeof a.at !== 'number') throw new Error('The export contains a malformed attempt.')
   }
+  if (v.diagnostics !== undefined && !Array.isArray(v.diagnostics)) throw new Error('The export contains malformed diagnostic results.')
   return v as ProgressExport
 }
 
 /** Replace all progress with the contents of an export. */
 export async function importProgress(database: EconPrepDB, data: ProgressExport) {
-  await database.transaction('rw', database.cards, database.attempts, database.visits, async () => {
-    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear()])
+  await database.transaction('rw', [database.cards, database.attempts, database.visits, database.diagnostics], async () => {
+    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear(), database.diagnostics.clear()])
     await database.cards.bulkPut(data.cards)
     await database.attempts.bulkPut(data.attempts)
     await database.visits.bulkPut(data.visits)
+    await database.diagnostics.bulkPut(data.diagnostics ?? [])
   })
 }
 
 export async function resetProgress(database: EconPrepDB) {
-  await database.transaction('rw', database.cards, database.attempts, database.visits, async () => {
-    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear()])
+  await database.transaction('rw', [database.cards, database.attempts, database.visits, database.diagnostics], async () => {
+    await Promise.all([database.cards.clear(), database.attempts.clear(), database.visits.clear(), database.diagnostics.clear()])
   })
 }
 

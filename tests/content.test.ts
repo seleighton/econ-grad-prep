@@ -93,3 +93,33 @@ describe('curriculum content', () => {
     }
   })
 })
+
+describe('foundations diagnostic', async () => {
+  const { diagnostic, AREAS } = await import('../src/content/diagnostic')
+  const { scoreRun, IDK } = await import('../src/lib/diagnostic')
+
+  it('has valid questions that render in KaTeX', () => {
+    expect(new Set(diagnostic.map((q) => q.id)).size).toBe(diagnostic.length)
+    for (const q of diagnostic) {
+      expect(q.answer).toBeGreaterThanOrEqual(0)
+      expect(q.answer).toBeLessThan(q.options.length)
+      for (const field of [q.prompt, q.explanation, ...q.options]) {
+        for (const { tex, display } of texStrings(field)) {
+          expect(() => katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: 'ignore' }), `${q.id}: ${tex}`).not.toThrow()
+        }
+      }
+    }
+    for (const a of AREAS) expect(diagnostic.filter((q) => q.area === a.id).length, a.id).toBeGreaterThanOrEqual(3)
+  })
+
+  it('scores runs per area', () => {
+    const perfect = Object.fromEntries(diagnostic.map((q) => [q.id, q.answer]))
+    expect(scoreRun(perfect).every((r) => r.level === 'solid' && r.missedTopics.length === 0)).toBe(true)
+    const blank = Object.fromEntries(diagnostic.map((q) => [q.id, IDK]))
+    expect(scoreRun(blank).every((r) => r.level === 'rebuild' && r.idk === r.total)).toBe(true)
+  })
+
+  it('does not always put the right answer in the same slot', () => {
+    expect(new Set(diagnostic.map((q) => q.answer)).size).toBe(4)
+  })
+})
