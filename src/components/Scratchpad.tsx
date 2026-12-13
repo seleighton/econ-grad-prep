@@ -139,13 +139,51 @@ export function Scratchpad({ storageKey, onClose }: { storageKey: string; onClos
     }
   }, [full])
 
-  const toPad = (e: React.PointerEvent) => {
-    const r = canvasRef.current!.getBoundingClientRect()
-    return { x: (e.clientX - r.left) / size.w, y: (e.clientY - r.top + offsetY) / size.w }
+  /** Draw only the newest piece of the stroke in progress (full redraws per move get slow as the pad fills up). */
+  const drawSegment = (stroke: ScratchStroke, from: number) => {
+    const c = canvasRef.current
+    if (!c || !size.w) return
+    const ctx = c.getContext('2d')!
+    const W = size.w
+    const p = stroke.points
+    ctx.globalCompositeOperation = stroke.eraser ? 'destination-out' : 'source-over'
+    ctx.strokeStyle = stroke.color
+    ctx.lineWidth = stroke.width * W
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    ctx.moveTo(p[from] * W, p[from + 1] * W - offsetY)
+    for (let i = from + 2; i < p.length; i += 2) ctx.lineTo(p[i] * W, p[i + 1] * W - offsetY)
+    ctx.stroke()
+  }
+
+  const avgY = () => {
+    const ps = [...live.current.pointers.values()]
+    return ps.reduce((s, p) => s + p.y, 0) / Math.max(1, ps.length)
+  }
+
+  /** Finish (or abandon) the stroke in progress. */
+  const endStroke = (commit: boolean) => {
+    const L = live.current
+    const done = L.current
+    L.current = null
+    if (commit && done) {
+      setStrokes((s) => [...s, done])
+      setRedo([])
+    } else if (done) {
+      redraw()
+    }
   }
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const L = live.current
+    // A primary pointer starts a brand-new gesture: no other contact can still be down.
+    // Clearing here recovers from any pointer whose "up" the browser never delivered,
+    // which previously left the pad stuck in scroll mode.
+    if (e.isPrimary) {
+      L.pointers.clear()
+      if (L.current) endStroke(L.current.points.length > 2)
+    }
     if (e.pointerType === 'pen') L.penSeen = true
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -156,46 +194,42 @@ export function Scratchpad({ storageKey, onClose }: { storageKey: string; onClos
     // With a stylus, fingers only scroll (palm rejection). Otherwise two fingers scroll.
     const panning = L.pointers.size >= 2 || (L.penSeen && e.pointerType === 'touch')
     if (panning) {
-      L.current = null
-      L.panLastY = [...L.pointers.values()].reduce((s, p) => s + p.y, 0) / L.pointers.size
-      redraw()
+      // A second finger landing means the first touch was the start of a scroll, not ink.
+      if (L.current) endStroke(L.current.points.length > 24)
+      L.panLastY = avgY()
       return
     }
-    const pt = toPad(e)
-    L.current = { color: ink, width: eraser ? ERASER_WIDTH : PEN_WIDTH, eraser, points: [pt.x, pt.y] }
-    setConfirmClear(false)
+    const r = e.currentTarget.getBoundingClientRect()
+    L.current = { color: ink, width: eraser ? ERASER_WIDTH : PEN_WIDTH, eraser, points: [(e.clientX - r.left) / size.w, (e.clientY - r.top + offsetY) / size.w] }
+    drawSegment(L.current, 0)
+    if (confirmClear) setConfirmClear(false)
   }
 
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const L = live.current
     if (!L.pointers.has(e.pointerId)) return
     L.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (L.current && L.pointers.size === 1) {
+    if (L.current) {
       const pts = L.current.points
+      const from = pts.length - 2
       // Use coalesced events for smoother ink on fast strokes.
       const events = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]
-      const r = canvasRef.current!.getBoundingClientRect()
-      for (const ev of events) pts.push((ev.clientX - r.left) / size.w, (ev.clientY - r.top + offsetY) / size.w)
-      redraw()
-    } else if (!L.current) {
-      const avgY = [...L.pointers.values()].reduce((s, p) => s + p.y, 0) / L.pointers.size
-      const dy = avgY - L.panLastY
-      L.panLastY = avgY
-      setOffsetY((o) => Math.min(maxOffset, Math.max(0, o - dy)))
+      const r = e.currentTarget.getBoundingClientRect()
+      for (const ev of events.length ? events : [e.nativeEvent]) pts.push((ev.clientX - r.left) / size.w, (ev.clientY - r.top + offsetY) / size.w)
+      drawSegment(L.current, from)
+    } else {
+      const y = avgY()
+      const dy = y - L.panLastY
+      L.panLastY = y
+      if (dy) setOffsetY((o) => Math.min(maxOffset, Math.max(0, o - dy)))
     }
   }
 
   const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const L = live.current
-    L.pointers.delete(e.pointerId)
-    if (L.current && L.pointers.size === 0) {
-      const done = L.current
-      L.current = null
-      setStrokes((s) => [...s, done])
-      setRedo([])
-    } else if (L.pointers.size > 0) {
-      L.panLastY = [...L.pointers.values()].reduce((s, p) => s + p.y, 0) / L.pointers.size
-    }
+    if (!L.pointers.delete(e.pointerId)) return
+    if (L.current && L.pointers.size === 0) endStroke(e.type !== 'pointercancel' || L.current.points.length > 4)
+    else if (L.pointers.size > 0) L.panLastY = avgY()
   }
 
   const undo = () => {
@@ -277,11 +311,13 @@ export function Scratchpad({ storageKey, onClose }: { storageKey: string; onClos
       <div ref={wrapRef} className="scratch-paper relative flex-1 overflow-hidden" style={{ backgroundPositionY: `${-offsetY}px` }}>
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 size-full touch-none"
+          className="absolute inset-0 size-full touch-none select-none [-webkit-touch-callout:none]"
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
+          onLostPointerCapture={onUp}
+          onContextMenu={(e) => e.preventDefault()}
         />
         {strokes.length === 0 && offsetY === 0 && (
           <div className="pointer-events-none absolute inset-x-0 top-6 text-center text-sm text-zinc-600">One finger writes · two fingers scroll</div>
